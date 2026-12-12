@@ -1,0 +1,10 @@
+[package]
+name = "base_err"
+description = "Errore comune del progetto: messaggio piu' punto di chiamata (regola R4/R5)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true

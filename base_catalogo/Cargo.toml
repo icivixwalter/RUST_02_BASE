@@ -1,0 +1,13 @@
+[package]
+name = "base_catalogo"
+description = "Lettura del catalogo dei codici 03_CODICI/CODICI.csv"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+base_err = { path = "../base_err" }

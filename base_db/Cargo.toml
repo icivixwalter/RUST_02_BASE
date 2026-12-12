@@ -1,0 +1,13 @@
+[package]
+name = "base_db"
+description = "Trait di accesso ai dati (motore SQLite o Access/ODBC, decisione D2): transazione e ricollegamento"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+base_err = { path = "../base_err" }
