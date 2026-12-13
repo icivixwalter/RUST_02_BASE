@@ -50,7 +50,7 @@ impl Stato {
 /// Una riga del catalogo.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Codice {
-    /// Codice del macro o del micro (4 lettere; 3-6 ai livelli 96-99).
+    /// Codice del macro o del micro (3 o 4 lettere; 3-6 ai livelli 96-99).
     pub codice: String,
     /// Livello a due cifre.
     pub livello: String,
@@ -146,7 +146,7 @@ impl Catalogo {
     }
 }
 
-/// Legge una riga del catalogo e controlla i campi: numero di colonne, codice (4 caratteri maiuscoli o cifre,
+/// Legge una riga del catalogo e controlla i campi: numero di colonne, codice (3 o 4 caratteri maiuscoli o cifre,
 /// da 3 a 6 per i livelli di servizio 96-99), livello a 2 cifre, profondità numerica, stato conosciuto.
 /// In caso di errore restituisce il motivo, senza il numero di riga (lo aggiunge il chiamante).
 fn leggi_riga(linea: &str) -> Result<Codice, String> {
@@ -158,7 +158,8 @@ fn leggi_riga(linea: &str) -> Result<Codice, String> {
     let lunghezza_ok = if servizio {
         (3..=6).contains(&c[0].len())
     } else {
-        c[0].len() == 4
+        // 3 o 4 caratteri (decisione dell'utente, 2026-12-13: un po' di flessibilita', per esempio IMU)
+        (3..=4).contains(&c[0].len())
     };
     if !lunghezza_ok
         || !c[0]
@@ -242,6 +243,15 @@ mod test {
         );
     }
 
+    /// Un codice di 3 lettere (per esempio IMU) e' ammesso come uno di 4.
+    #[test]
+    fn codice_di_tre_lettere_ammesso() {
+        let t = con("CASA;04;;1;x;04_CASA;casa;;ATTIVO\n\
+             IMU;04;CASA;2;x;04_CASA\\04_IMU;casa_imu;;PROPOSTO\n");
+        let c = Catalogo::da_testo(&t).expect("IMU deve essere ammesso");
+        assert!(c.trova("04", "IMU").is_some());
+    }
+
     #[test]
     fn intestazione_sbagliata() {
         assert!(Catalogo::da_testo("a;b\n").is_err());
@@ -251,14 +261,14 @@ mod test {
     fn segnala_tutti_i_problemi() {
         let t = con("CASA;04;;1;x;04_CASA;casa;;ATTIVO\n\
              CASA;04;;1;x;04_CASA;casa;;ATTIVO\n\
-             ABC;04;;1;x;04_ABC;abc;;ATTIVO\n\
+             AB;04;;1;x;04_AB;ab;;ATTIVO\n\
              FIGL;04;NONE;2;x;04_CASA\\04_FIGL;casa_figl;;ATTIVO\n\
              STAT;04;;1;x;04_STAT;stat;;BOH\n");
         let m = Catalogo::da_testo(&t).unwrap_err().motivo;
         for atteso in [
             "duplicato 04/CASA",
             "crate duplicato casa",
-            "codice 'ABC'",
+            "codice 'AB'",
             "padre NONE",
             "stato 'BOH'",
         ] {
