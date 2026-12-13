@@ -8,6 +8,7 @@ use base_err::{Errore, Risultato};
 use std::collections::HashSet;
 use std::path::Path;
 
+/// Intestazione attesa di `CODICI.csv`: nomi e ordine delle 9 colonne, separate da `;`.
 const COLONNE: [&str; 9] = [
     "Codice",
     "Livello",
@@ -34,6 +35,7 @@ pub enum Stato {
 }
 
 impl Stato {
+    /// Stato dal testo della colonna `Stato` (`ATTIVO`, `PROPOSTO`, `DA_COSTRUIRE`, `DISMESSO`); `None` se sconosciuto.
     fn da_testo(t: &str) -> Option<Self> {
         match t {
             "ATTIVO" => Some(Self::Attivo),
@@ -144,6 +146,9 @@ impl Catalogo {
     }
 }
 
+/// Legge una riga del catalogo e controlla i campi: numero di colonne, codice (4 caratteri maiuscoli o cifre,
+/// da 3 a 6 per i livelli di servizio 96-99), livello a 2 cifre, profondità numerica, stato conosciuto.
+/// In caso di errore restituisce il motivo, senza il numero di riga (lo aggiunge il chiamante).
 fn leggi_riga(linea: &str) -> Result<Codice, String> {
     let c: Vec<&str> = linea.split(';').map(str::trim).collect();
     if c.len() != COLONNE.len() {
@@ -183,6 +188,8 @@ fn leggi_riga(linea: &str) -> Result<Codice, String> {
     })
 }
 
+/// Controlli sull'insieme delle righe: (livello, codice) unico, crate unico, padre esistente nello stesso livello.
+/// Restituisce l'elenco dei problemi trovati (vuoto se il catalogo è in ordine).
 fn controlla(righe: &[Codice]) -> Vec<String> {
     let mut problemi = Vec::new();
     let mut chiavi = HashSet::new();

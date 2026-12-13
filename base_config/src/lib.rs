@@ -11,6 +11,7 @@ use std::str::FromStr;
 /// Insieme di valori letti da un file di configurazione.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Config {
+    /// Valori per chiave, in ordine alfabetico; la chiave di una sezione è `sezione.chiave`.
     valori: BTreeMap<String, String>,
 }
 

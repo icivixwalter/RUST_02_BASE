@@ -11,6 +11,7 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
+/// Secondi in un giorno: servono a contare i giorni dall'epoca Unix (1/1/1970).
 const SECONDI_GIORNO: u64 = 86_400;
 
 /// Tipo di messaggio; decide il file di destinazione.
@@ -97,10 +98,12 @@ impl Istante {
         era * 146_097 + doe - 719_468
     }
 
+    /// Data per il nome del file di log: `AAAA_MM_GG`.
     fn data_file(&self) -> String {
         format!("{:04}_{:02}_{:02}", self.anno, self.mese, self.giorno)
     }
 
+    /// Data e ora per l'inizio di ogni riga del log: `AAAA-MM-GG hh:mm:ss`.
     fn data_ora(&self) -> String {
         format!(
             "{:04}-{:02}-{:02} {:02}:{:02}:{:02}",
@@ -112,7 +115,9 @@ impl Istante {
 /// Log su file in una cartella (di norma `<cartella del programma>\Logs`).
 #[derive(Debug, Clone)]
 pub struct Log {
+    /// Cartella dei file di log; si crea al primo messaggio.
     cartella: PathBuf,
+    /// Se `true`, avvisi ed errori si scrivono anche a video (standard error), oltre che nel file.
     avvisi_a_video: bool,
 }
 
